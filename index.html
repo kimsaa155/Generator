@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Identity & Credential Suite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;700&family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #e0e7ff;
+        }
+        body {
+            font-family: 'Kantumruy Pro', 'Inter', sans-serif;
+            transition: all 0.3s ease;
+        }
+        .theme-transition {
+            transition: background-color 0.5s ease, border-color 0.5s ease, color 0.5s ease, shadow 0.5s ease;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: rgba(0,0,0,0.1);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-5xl mx-auto">
+        <!-- Top Navigation Bar -->
+        <div class="flex justify-end items-center gap-4 mb-8">
+            <!-- Language Dropdown -->
+            <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-2xl shadow-sm border border-slate-100">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" /></svg>
+                <select id="langSelect" class="bg-transparent text-xs font-bold focus:outline-none cursor-pointer">
+                    <option value="en">English</option>
+                    <option value="kh">ភាសាខ្មែរ</option>
+                </select>
+            </div>
+
+            <!-- Theme Dropdown -->
+            <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-2xl shadow-sm border border-slate-100">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" /></svg>
+                <select id="themeSelect" class="bg-transparent text-xs font-bold focus:outline-none cursor-pointer capitalize">
+                    <option value="indigo">Indigo</option>
+                    <option value="blue">Blue</option>
+                    <option value="emerald">Emerald</option>
+                    <option value="rose">Rose</option>
+                    <option value="amber">Amber</option>
+                    <option value="violet">Violet</option>
+                    <option value="cyan">Cyan</option>
+                    <option value="slate">Slate</option>
+                    <option value="orange">Orange</option>
+                    <option value="teal">Teal</option>
+                    <option value="fuchsia">Fuchsia</option>
+                    <option value="crimson">Crimson</option>
+                </select>
+            </div>
+
+            <!-- Info Toggle -->
+            <button id="infoBtn" class="p-2.5 bg-white text-slate-400 rounded-2xl shadow-sm border border-slate-100 hover:text-indigo-600 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </button>
+        </div>
+
+        <!-- Info Section -->
+        <div id="infoSection" class="hidden mb-8 p-6 bg-white rounded-3xl border-l-8 border-indigo-600 shadow-xl shadow-slate-200/50 animate-fade-in">
+            <h4 class="text-sm font-bold text-slate-800 mb-2 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                <span data-key="infoTitle">About Information</span>
+            </h4>
+            <p id="aboutText" class="text-sm text-slate-500 leading-relaxed"></p>
+        </div>
+
+        <!-- Header & Tabs -->
+        <div class="flex flex-col md:flex-row items-center justify-between mb-10 gap-6">
+            <div class="flex items-center gap-4">
+                <div id="logoIcon" class="bg-indigo-600 p-4 rounded-[2rem] shadow-2xl shadow-indigo-200 text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+                </div>
+                <div>
+                    <h1 id="appTitle" class="text-3xl font-black text-slate-800 tracking-tight italic uppercase">GENPRO</h1>
+                    <p id="appSubtitle" class="text-[10px] font-bold text-slate-400 tracking-[0.3em] uppercase"></p>
+                </div>
+            </div>
+
+            <div class="flex bg-slate-200 p-1.5 rounded-[1.5rem] w-full md:w-auto shadow-inner">
+                <button id="tabMail" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-8 py-3 rounded-2xl font-bold text-sm transition-all bg-white shadow-sm text-indigo-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                    <span data-key="tabMail">Credentials</span>
+                </button>
+                <button id="tabId" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-8 py-3 rounded-2xl font-bold text-sm transition-all text-slate-500 hover:text-slate-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                    <span data-key="tabId">Identity</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Configuration Card -->
+        <div class="bg-white rounded-[3rem] border border-slate-100 shadow-2xl shadow-slate-200/40 p-10 mb-10">
+            <div id="configForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Inputs generated by JS -->
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="space-y-6">
+            <div class="flex items-center justify-between px-6">
+                <h2 class="text-xl font-black text-slate-800 tracking-tight italic uppercase flex items-center gap-3">
+                    <span data-key="results">Results</span>
+                    <span id="resultCount" class="bg-slate-200 text-slate-600 px-3 py-1 rounded-full text-xs font-bold">0</span>
+                </h2>
+                <div id="actionButtons" class="hidden flex gap-3">
+                    <button id="downloadBtn" class="flex items-center gap-2 text-xs font-bold text-slate-600 bg-white px-5 py-2.5 rounded-2xl border border-slate-100 shadow-sm hover:bg-slate-50 transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                        <span data-key="export">Export .txt</span>
+                    </button>
+                    <button id="clearBtn" class="p-2.5 text-slate-300 hover:text-red-500 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="resultsContainer" class="grid gap-4">
+                <!-- Items generated by JS -->
+                <div class="py-32 bg-white rounded-[3rem] border-2 border-dashed border-slate-100 text-center flex flex-col items-center justify-center gap-4">
+                    <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center text-slate-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>
+                    </div>
+                    <p id="emptyText" class="text-slate-300 font-bold uppercase tracking-[0.3em] text-[10px]"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Toast -->
+    <div id="toast" class="fixed bottom-8 right-8 bg-slate-900 text-white px-6 py-3 rounded-2xl shadow-2xl transform translate-y-20 transition-transform duration-300 flex items-center gap-3 font-bold text-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+        <span id="toastMsg">Copied!</span>
+    </div>
+
+    <script>
+        const themes = {
+            indigo: { bg: 'bg-indigo-600', shadow: 'shadow-indigo-200', text: 'text-indigo-600', ring: 'ring-indigo-500' },
+            blue: { bg: 'bg-blue-600', shadow: 'shadow-blue-200', text: 'text-blue-600', ring: 'ring-blue-500' },
+            emerald: { bg: 'bg-emerald-600', shadow: 'shadow-emerald-200', text: 'text-emerald-600', ring: 'ring-emerald-500' },
+            rose: { bg: 'bg-rose-600', shadow: 'shadow-rose-200', text: 'text-rose-600', ring: 'ring-rose-500' },
+            amber: { bg: 'bg-amber-600', shadow: 'shadow-amber-200', text: 'text-amber-600', ring: 'ring-amber-500' },
+            violet: { bg: 'bg-violet-600', shadow: 'shadow-violet-200', text: 'text-violet-600', ring: 'ring-violet-500' },
+            cyan: { bg: 'bg-cyan-600', shadow: 'shadow-cyan-200', text: 'text-cyan-600', ring: 'ring-cyan-500' },
+            slate: { bg: 'bg-slate-800', shadow: 'shadow-slate-200', text: 'text-slate-800', ring: 'ring-slate-800' },
+            orange: { bg: 'bg-orange-600', shadow: 'shadow-orange-200', text: 'text-orange-600', ring: 'ring-orange-500' },
+            teal: { bg: 'bg-teal-600', shadow: 'shadow-teal-200', text: 'text-teal-600', ring: 'ring-teal-500' },
+            fuchsia: { bg: 'bg-fuchsia-600', shadow: 'shadow-fuchsia-200', text: 'text-fuchsia-600', ring: 'ring-fuchsia-500' },
+            crimson: { bg: 'bg-red-700', shadow: 'shadow-red-200', text: 'text-red-700', ring: 'ring-red-700' }
+        };
+
+        const translations = {
+            en: {
+                title: "Identity Suite", subtitle: "Engineering Grade Generator", tabMail: "Credentials", tabId: "Identity",
+                qty: "Quantity", length: "Pass Length", domain: "Mail Domain", nameStyle: "Name Style", location: "Location",
+                generate: "Generate", export: "Export .txt", results: "Results", full: "Full Name", first: "First Name",
+                last: "Last Name", infoTitle: "About Information", copy: "Copied!", empty: "No results yet. Click Generate.",
+                about: "This utility provides cryptographically secure passwords, randomized email addresses, and localized identity data (names/phones) for software testing and privacy protection."
+            },
+            kh: {
+                title: "ឧបករណ៍បង្កើតអត្តសញ្ញាណ", subtitle: "កម្រិតវិស្វកម្មជំនាញ", tabMail: "គណនី & ពាក្យសម្ងាត់", tabId: "ឈ្មោះ & ទូរស័ព្ទ",
+                qty: "ចំនួន", length: "ប្រវែងពាក្យសម្ងាត់", domain: "ដែនអ៊ីមែល", nameStyle: "ទម្រង់ឈ្មោះ", location: "តំបន់/ប្រទេស",
+                generate: "បង្កើតថ្មី", export: "ទាញយក .txt", results: "លទ្ធផល", full: "ឈ្មោះពេញ", first: "នាមខ្លួន",
+                last: "នាមត្រកូល", infoTitle: "ព័ត៌មានអំពីកម្មវិធី", copy: "ចម្លងរួចរាល់!", empty: "មិនទាន់មានលទ្ធផល។ សូមចុចប៊ូតុងបង្កើត។",
+                about: "ឧបករណ៍នេះផ្តល់នូវពាក្យសម្ងាត់ដែលមានសុវត្ថិភាពខ្ពស់ អាសយដ្ឋានអ៊ីមែលចៃដន្យ និងទិន្នន័យអត្តសញ្ញាណតាមតំបន់ (ឈ្មោះ/ទូរស័ព្ទ) សម្រាប់ការធ្វើតេស្តកម្មវិធី និងការការពារឯកជនភាព។"
+            }
+        };
+
+        const localeData = {
+            US: { f: ["James", "John", "Robert", "Mary", "Patricia"], l: ["Smith", "Johnson", "Williams"], p: "+1 (XXX) XXX-XXXX" },
+            UK: { f: ["Oliver", "George", "Noah", "Olivia", "Amelia"], l: ["Taylor", "Wilson", "Davies"], p: "+44 XXXX XXXXXX" },
+            KH: { f: ["Sok", "Chan", "Dara", "Borey", "Vann"], l: ["Vireak", "Tola", "Samath"], p: "+855 XX XXX XXX" },
+            VI: { f: ["An", "Minh", "Duc", "Linh", "Hanh"], l: ["Nguyen", "Tran", "Le"], p: "+84 X XXXX XXXX" }
+        };
+
+        let currentLang = 'en';
+        let currentTheme = 'indigo';
+        let currentTab = 'mail';
+        let results = [];
+
+        function updateUI() {
+            const t = translations[currentLang];
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                el.textContent = t[key];
+            });
+            document.getElementById('appTitle').textContent = t.title;
+            document.getElementById('appSubtitle').textContent = t.subtitle;
+            document.getElementById('aboutText').textContent = t.about;
+            document.getElementById('emptyText').textContent = t.empty;
+            document.getElementById('toastMsg').textContent = t.copy;
+
+            renderConfig();
+            renderResults();
+            applyTheme();
+        }
+
+        function applyTheme() {
+            const theme = themes[currentTheme];
+            const logo = document.getElementById('logoIcon');
+            const infoBtn = document.getElementById('infoBtn');
+            const genBtn = document.getElementById('genBtn');
+            const activeTabBtn = currentTab === 'mail' ? document.getElementById('tabMail') : document.getElementById('tabId');
+            const inactiveTabBtn = currentTab === 'mail' ? document.getElementById('tabId') : document.getElementById('tabMail');
+
+            logo.className = `${theme.bg} p-4 rounded-[2rem] shadow-2xl ${theme.shadow} text-white transition-all`;
+            if (genBtn) genBtn.className = `w-full ${theme.bg} hover:opacity-90 text-white font-black h-[60px] rounded-2xl shadow-xl transition-all active:scale-95 flex items-center justify-center gap-3 uppercase tracking-tighter`;
+            
+            activeTabBtn.className = `flex-1 md:flex-none flex items-center justify-center gap-2 px-8 py-3 rounded-2xl font-bold text-sm transition-all bg-white shadow-sm ${theme.text}`;
+            inactiveTabBtn.className = `flex-1 md:flex-none flex items-center justify-center gap-2 px-8 py-3 rounded-2xl font-bold text-sm transition-all text-slate-500 hover:text-slate-700`;
+            
+            document.documentElement.style.setProperty('--primary', theme.ring.replace('ring-', ''));
+        }
+
+        function renderConfig() {
+            const container = document.getElementById('configForm');
+            const t = translations[currentLang];
+            
+            if (currentTab === 'mail') {
+                container.innerHTML = `
+                    <div class="space-y-2">
+                        <label class="text-[11px] uppercase font-black text-slate-400 tracking-widest px-1">${t.qty}</label>
+                        <input id="cfgQty" type="number" value="5" class="w-full bg-slate-50 rounded-2xl px-5 py-3.5 border-2 border-transparent focus:bg-white focus:border-indigo-500 transition-all font-bold outline-none">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[11px] uppercase font-black text-slate-400 tracking-widest px-1">${t.length}</label>
+                        <input id="cfgLen" type="number" value="16" class="w-full bg-slate-50 rounded-2xl px-5 py-3.5 border-transparent focus:bg-white font-bold outline-none border-2">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[11px] uppercase font-black text-slate-400 tracking-widest px-1">${t.domain}</label>
+                        <select id="cfgDomain" class="w-full bg-slate-50 rounded-2xl px-5 py-3.5 border-transparent focus:bg-white font-bold appearance-none outline-none border-2">
+                            <option>gmail.com</option><option>outlook.com</option><option>proton.me</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button id="genBtn" class="w-full bg-indigo-600 text-white font-black h-[60px] rounded-2xl shadow-xl transition-all flex items-center justify-center gap-3 uppercase tracking-tighter">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                            ${t.generate}
+                        </button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="space-y-2">
+                        <label class="text-[11px] uppercase font-black text-slate-400 tracking-widest px-1">${t.qty}</label>
+                        <input id="cfgQty" type="number" value="5" class="w-full bg-slate-50 rounded-2xl px-5 py-3.5 border-2 border-transparent focus:bg-white focus:border-indigo-500 transition-all font-bold outline-none">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[11px] uppercase font-black text-slate-400 tracking-widest px-1">${t.nameStyle}</label>
+                        <select id="cfgStyle" class="w-full bg-slate-50 rounded-2xl px-5 py-3.5 border-transparent focus:bg-white font-bold appearance-none outline-none border-2">
+                            <option value="full">${t.full}</option><option value="first">${t.first}</option><option value="last">${t.last}</option>
+                        </select>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[11px] uppercase font-black text-slate-400 tracking-widest px-1">${t.location}</label>
+                        <select id="cfgLoc" class="w-full bg-slate-50 rounded-2xl px-5 py-3.5 border-transparent focus:bg-white font-bold appearance-none outline-none border-2">
+                            <option value="US">USA (+1)</option><option value="UK">UK (+44)</option><option value="KH">Cambodia (+855)</option><option value="VI">Vietnam (+84)</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button id="genBtn" class="w-full bg-indigo-600 text-white font-black h-[60px] rounded-2xl shadow-xl transition-all flex items-center justify-center gap-3 uppercase tracking-tighter">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                            ${t.generate}
+                        </button>
+                    </div>
+                `;
+            }
+            document.getElementById('genBtn').onclick = generate;
+            applyTheme();
+        }
+
+        function generate() {
+            const qty = parseInt(document.getElementById('cfgQty').value) || 1;
+            const newResults = [];
+
+            if (currentTab === 'mail') {
+                const len = parseInt(document.getElementById('cfgLen').value) || 16;
+                const domain = document.getElementById('cfgDomain').value;
+                const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+                for (let i = 0; i < qty; i++) {
+                    const prefix = Math.random().toString(36).substring(2, 10);
+                    let pass = "";
+                    for (let j = 0; j < len; j++) pass += charset[Math.floor(Math.random() * charset.length)];
+                    newResults.push({ id: Date.now() + i, v1: `${prefix}@${domain}`, v2: pass });
+                }
+            } else {
+                const locKey = document.getElementById('cfgLoc').value;
+                const style = document.getElementById('cfgStyle').value;
+                const loc = localeData[locKey];
+                for (let i = 0; i < qty; i++) {
+                    const fn = loc.f[Math.floor(Math.random() * loc.f.length)];
+                    const ln = loc.l[Math.floor(Math.random() * loc.l.length)];
+                    const phone = loc.p.replace(/X/g, () => Math.floor(Math.random() * 10));
+                    let name = style === 'full' ? `${fn} ${ln}` : (style === 'first' ? fn : ln);
+                    newResults.push({ id: Date.now() + i, v1: name, v2: phone });
+                }
+            }
+            results = newResults;
+            renderResults();
+        }
+
+        function renderResults() {
+            const container = document.getElementById('resultsContainer');
+            const countEl = document.getElementById('resultCount');
+            const actions = document.getElementById('actionButtons');
+            const t = translations[currentLang];
+
+            countEl.textContent = results.length;
+            
+            if (results.length === 0) {
+                actions.classList.add('hidden');
+                container.innerHTML = `
+                    <div class="py-32 bg-white rounded-[3rem] border-2 border-dashed border-slate-100 text-center flex flex-col items-center justify-center gap-4">
+                        <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center text-slate-200">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>
+                        </div>
+                        <p class="text-slate-300 font-bold uppercase tracking-[0.3em] text-[10px]">${t.empty}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            actions.classList.remove('hidden');
+            container.innerHTML = results.map(item => `
+                <div class="bg-white p-5 rounded-[2rem] border border-slate-100 shadow-sm flex flex-col md:flex-row gap-4 items-center group transition-all hover:border-indigo-100 hover:shadow-indigo-100/20 animate-in slide-in-from-right-4">
+                    <div class="w-full flex-1 flex items-center justify-between bg-slate-50 px-5 py-4 rounded-2xl group-hover:bg-white border border-transparent group-hover:border-slate-100 transition-all">
+                        <div class="flex flex-col">
+                            <span class="text-[10px] uppercase font-black text-slate-400 tracking-widest">${currentTab === 'mail' ? 'Account' : 'Name'}</span>
+                            <span class="text-sm font-bold text-slate-800 truncate">${item.v1}</span>
+                        </div>
+                        <button onclick="copyToClipboard('${item.v1}')" class="p-2.5 rounded-xl text-slate-400 hover:bg-slate-100 transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" /></svg>
+                        </button>
+                    </div>
+                    <div class="w-full flex-1 flex items-center justify-between bg-slate-50 px-5 py-4 rounded-2xl group-hover:bg-white border border-transparent group-hover:border-slate-100 transition-all">
+                        <div class="flex flex-col">
+                            <span class="text-[10px] uppercase font-black text-slate-400 tracking-widest">${currentTab === 'mail' ? 'Secret' : 'Phone'}</span>
+                            <span class="text-sm font-mono font-bold text-slate-800 truncate">${item.v2}</span>
+                        </div>
+                        <button onclick="copyToClipboard('${item.v2}')" class="p-2.5 rounded-xl text-slate-400 hover:bg-slate-100 transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" /></svg>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function copyToClipboard(text) {
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            
+            const toast = document.getElementById('toast');
+            toast.classList.remove('translate-y-20');
+            setTimeout(() => toast.classList.add('translate-y-20'), 2000);
+        }
+
+        // Event Listeners
+        document.getElementById('langSelect').onchange = (e) => { currentLang = e.target.value; updateUI(); };
+        document.getElementById('themeSelect').onchange = (e) => { currentTheme = e.target.value; applyTheme(); };
+        document.getElementById('infoBtn').onclick = () => document.getElementById('infoSection').classList.toggle('hidden');
+        document.getElementById('tabMail').onclick = () => { currentTab = 'mail'; results = []; updateUI(); };
+        document.getElementById('tabId').onclick = () => { currentTab = 'identity'; results = []; updateUI(); };
+        document.getElementById('clearBtn').onclick = () => { results = []; renderResults(); };
+        document.getElementById('downloadBtn').onclick = () => {
+            let txt = `--- EXPORT ${currentTab.toUpperCase()} ---\n`;
+            results.forEach(r => txt += `${r.v1} | ${r.v2}\n`);
+            const blob = new Blob([txt], {type: 'text/plain'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `export_${Date.now()}.txt`;
+            a.click();
+        };
+
+        // Initialize
+        updateUI();
+    </script>
+</body>
+</html>
